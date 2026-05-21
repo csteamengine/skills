@@ -90,6 +90,29 @@ The skill adapts to your vault's structure — it scans the directory layout on 
 
 ---
 
+### `/youtube-script`
+
+Write YouTube video scripts that match your established voice, tone, and pacing. Builds a persistent voice profile by analyzing your past scripts (weighted by video performance), then uses it as a constraint set when writing new scripts.
+
+**Uses the same vault config as `/obsidian`** — no additional env vars needed. The voice profile is stored at `$OBSIDIAN_PRIMARY_VAULT/.claude/voice-profile.md`.
+
+| Feature | Description |
+|---|---|
+| Voice profiling | Analyzes past scripts, extracts measurable tone/pacing rules, weights by performance |
+| Collaborative editing | Resumes in-progress scripts, preserves your words, shows diffs before saving |
+| Hook taxonomy | 7 hook types for DIY/maker content with format-specific recommendations |
+| Non-tutorial framing | Frames builds as narrative decisions, not step-by-step instructions |
+
+**Workflow:**
+1. Build a voice profile from existing scripts (one-time, updates as you publish)
+2. Plan a video — reads project notes from the vault, produces a brief for approval
+3. Write or continue a script using the profile as hard constraints
+4. Save back to the vault with status tracking in frontmatter
+
+**Requires:** `/obsidian` skill configured (`$OBSIDIAN_PRIMARY_VAULT` set), existing scripts in the vault for voice analysis
+
+---
+
 ## Managing Skills
 
 ### Register a single skill
@@ -155,9 +178,9 @@ All configurable values are set via environment variables. Add them to `~/.claud
 | Variable | Used by | Required | Description |
 |---|---|---|---|
 | `DIFF_VIEWER_CMD` | `/diff` | No | Override diff viewer command |
-| `OBSIDIAN_PRIMARY_VAULT` | `/obsidian` | Yes* | Path to primary Obsidian vault |
+| `OBSIDIAN_PRIMARY_VAULT` | `/obsidian`, `/youtube-script` | Yes* | Path to primary Obsidian vault |
 | `OBSIDIAN_SECONDARY_VAULT` | `/obsidian` | No | Path to secondary vault |
 | `OBSIDIAN_PRIMARY_LABEL` | `/obsidian` | No | Display name for primary vault |
 | `OBSIDIAN_SECONDARY_LABEL` | `/obsidian` | No | Display name for secondary vault |
 
-*Only required if you use the obsidian skill.
+*Required if you use the obsidian or youtube-script skills.
