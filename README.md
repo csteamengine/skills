@@ -1,6 +1,6 @@
 # Claude Code Skills
 
-A collection of reusable [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skills. Clone the repo, configure a few env vars, run the register script, and the skills are available globally across all your Claude Code sessions.
+A collection of reusable [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skills. Clone the repo into `~/.claude/skills/`, configure a few env vars, and the skills are available globally across all your Claude Code sessions — no registration needed.
 
 ## Quick Start
 
@@ -11,11 +11,10 @@ git clone git@github.com:csteamengine/skills.git ~/.claude/skills
 # 2. Set any required environment variables (see skill docs below)
 #    Add to ~/.claude/.env, ~/.zshrc, or wherever you manage env vars
 
-# 3. Register all skills
-~/.claude/skills/scripts/register.sh --all
-
-# 4. Restart Claude Code — skills appear as slash commands
+# 3. Restart Claude Code — skills auto-load from ~/.claude/skills/
 ```
+
+Claude Code automatically discovers skills in `~/.claude/skills/` (global, follows you across all repos) and `.claude/skills/` (project-specific). Each subdirectory with a `SKILL.md` is loaded as a skill. No registration or manifest editing required.
 
 ## Skills
 
@@ -113,35 +112,6 @@ Write YouTube video scripts that match your established voice, tone, and pacing.
 
 ---
 
-## Managing Skills
-
-### Register a single skill
-
-```bash
-~/.claude/skills/scripts/register.sh <skill-name>
-```
-
-### Register all skills
-
-```bash
-~/.claude/skills/scripts/register.sh --all
-```
-
-### Unregister a skill
-
-```bash
-~/.claude/skills/scripts/unregister.sh <skill-name>
-```
-
-### Re-register after updates
-
-After pulling new changes from the repo:
-
-```bash
-git -C ~/.claude/skills pull
-~/.claude/skills/scripts/register.sh --all
-```
-
 ## Creating Your Own Skills
 
 Each skill is a directory with a `SKILL.md` file and optional bundled resources:
@@ -165,11 +135,19 @@ description: "When to trigger this skill. Be descriptive — this is what Claude
 
 The body contains the instructions Claude follows when the skill is triggered.
 
+### Updating skills
+
+After pulling new changes, just restart Claude Code:
+
+```bash
+git -C ~/.claude/skills pull
+# Restart Claude Code or open a new session
+```
+
 ## Requirements
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed
-- Python 3 (for the register/unregister scripts)
-- macOS (register scripts currently use macOS paths — PRs welcome for Linux/Windows support)
+- macOS or Linux
 
 ## Environment Variables
 
