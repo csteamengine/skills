@@ -102,17 +102,20 @@ Look for existing templates or checklists in the vault and reuse them for new pr
 
 ## Obsidian links after updates
 
-After every vault write (creating or editing a file), output a markdown link using the `obsidian://` protocol as the href — the desktop app passes this through to macOS, which opens the file in Obsidian:
+After every vault write, tell the user which file was updated and that they can say **"open it"** to open it in Obsidian. Example:
 
-```
-[relative/path/to/file.md](obsidian://open?vault=<VaultLabel>&file=<URL-encoded-relative-path>)
+> Updated `Planning/MaxMake HiMill D1S/Planning.md` — say "open it" to open in Obsidian.
+
+When the user says "open it" (or "open that", "open the file", etc.), run:
+
+```bash
+open "obsidian://open?vault=<VaultLabel>&file=<URL-encoded-relative-path>"
 ```
 
 - `VaultLabel` is the vault directory basename (e.g. `ModernHobbyist`)
 - `<URL-encoded-relative-path>` is the file path relative to the vault root, with spaces as `%20` and slashes as `%2F`
-- Use the relative path as the link label so the user knows what will open
-- If multiple files were updated, include a link for each one
-- Do NOT use relative file paths as the href — always use the full `obsidian://` URI
+- If multiple files were updated and the user says "open it", open the most recently / most importantly changed one
+- Remember the last file written across the conversation so "open it" always works
 
 ## Common operations
 
