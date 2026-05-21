@@ -1,15 +1,40 @@
 #!/usr/bin/env bash
-# register.sh — sync a skill from ~/.claude/skills into the active Claude plugin
+# register.sh — sync a skill from the skills repo into the active Claude plugin
 # Usage: register.sh <skill-name>
 #        register.sh --all   (registers/updates every skill in the repo)
 
 set -euo pipefail
 
-SKILLS_REPO="$HOME/.claude/skills"
-ORG_ID="c95ddcd9-f237-4823-9095-dcce887d6509"
-USER_ID="f5ad5a2a-e9d4-419e-aa8e-d60d550d6fa3"
-PLUGIN_DIR="$HOME/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/$ORG_ID/$USER_ID"
-MANIFEST="$PLUGIN_DIR/manifest.json"
+SKILLS_REPO="$(cd "$(dirname "$0")/.." && pwd)"
+
+# ── Auto-detect plugin directory ────────────────────────────────
+# The skills plugin lives under:
+#   ~/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/<org-id>/<user-id>/
+# We find it by looking for the manifest.json
+PLUGIN_BASE="$HOME/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin"
+
+if [ ! -d "$PLUGIN_BASE" ]; then
+  echo "ERROR: Claude skills plugin directory not found at:"
+  echo "  $PLUGIN_BASE"
+  echo ""
+  echo "Make sure Claude Code (or Claude Desktop with the skills plugin) is installed."
+  exit 1
+fi
+
+MANIFEST=$(find "$PLUGIN_BASE" -name "manifest.json" -maxdepth 3 2>/dev/null | head -1)
+
+if [ -z "$MANIFEST" ]; then
+  echo "ERROR: No manifest.json found under the skills plugin directory."
+  echo "  $PLUGIN_BASE"
+  echo ""
+  echo "Open Claude Code at least once to initialize the skills plugin."
+  exit 1
+fi
+
+PLUGIN_DIR=$(dirname "$MANIFEST")
+echo "Using plugin directory: $PLUGIN_DIR"
+
+# ── Helper scripts ──────────────────────────────────────────────
 
 EXTRACT_DESC_PY='
 import sys, re
@@ -39,6 +64,8 @@ with open(manifest_path, "w") as f:
 print(f"Registered: {skill_name}")
 '
 
+# ── Register a single skill ────────────────────────────────────
+
 register_skill() {
   local skill_name="$1"
   local skill_src="$SKILLS_REPO/$skill_name"
@@ -61,6 +88,8 @@ register_skill() {
 
   python3 -c "$UPDATE_MANIFEST_PY" "$MANIFEST" "$skill_name" "$description"
 }
+
+# ── Main ────────────────────────────────────────────────────────
 
 if [[ "${1:-}" == "--all" ]]; then
   for dir in "$SKILLS_REPO"/*/; do

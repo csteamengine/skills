@@ -4,10 +4,23 @@
 
 set -euo pipefail
 
-ORG_ID="c95ddcd9-f237-4823-9095-dcce887d6509"
-USER_ID="f5ad5a2a-e9d4-419e-aa8e-d60d550d6fa3"
-PLUGIN_DIR="$HOME/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/$ORG_ID/$USER_ID"
-MANIFEST="$PLUGIN_DIR/manifest.json"
+# ── Auto-detect plugin directory ────────────────────────────────
+PLUGIN_BASE="$HOME/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin"
+
+if [ ! -d "$PLUGIN_BASE" ]; then
+  echo "ERROR: Claude skills plugin directory not found at:"
+  echo "  $PLUGIN_BASE"
+  exit 1
+fi
+
+MANIFEST=$(find "$PLUGIN_BASE" -name "manifest.json" -maxdepth 3 2>/dev/null | head -1)
+
+if [ -z "$MANIFEST" ]; then
+  echo "ERROR: No manifest.json found under the skills plugin directory."
+  exit 1
+fi
+
+PLUGIN_DIR=$(dirname "$MANIFEST")
 
 [[ $# -eq 0 ]] && { echo "Usage: unregister.sh <skill-name>"; exit 1; }
 skill_name="$1"
